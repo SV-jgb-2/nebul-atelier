@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nébul'Atelier — Guía de estilos y bocetos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0}
+  :root{--serif:'Cormorant Garamond',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif}
+  body{font-family:var(--sans);background:#E9E4DC;color:#1B1726;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent,#B46924);outline-offset:2px}
+  svg.lucide{width:18px;height:18px;flex:none}
+
+  /* ---------- Themes ---------- */
+  .t-light{--bg:#F6F3EE;--surface:#FFFFFF;--border:#E2DACF;--surface2:#EFEAE2;--text:#1B1726;--muted:#575068;--primary:#53387E;--on-primary:#FFFFFF;--accent:#B46924;--on-accent:#FFFFFF;--success:#256847;--warn:#9A5B13;--error:#B4232C;--shadow:0 1px 2px rgba(27,23,38,.06),0 12px 32px -12px rgba(27,23,38,.18)}
+  .t-dark{--bg:#0F0D17;--surface:#191625;--border:#2F2945;--surface2:#231F33;--text:#F4EFE6;--muted:#ABA3BE;--primary:#B69DF8;--on-primary:#0F0D17;--accent:#E5A952;--on-accent:#0F0D17;--success:#6BD49B;--warn:#F2BE63;--error:#F2747C;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -16px rgba(0,0,0,.7)}
+  .t-light,.t-dark{background:var(--bg);color:var(--text)}
+
+  /* ---------- Presentation shell ---------- */
+  .shell-nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:rgba(233,228,220,.88);backdrop-filter:blur(10px);border-bottom:1px solid #D8D0C4}
+  .shell-nav .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:22px;color:#1B1726;text-decoration:none}
+  .shell-nav nav{display:flex;flex-wrap:wrap;gap:4px}
+  .shell-nav nav a{font-size:13px;font-weight:500;color:#575068;text-decoration:none;padding:6px 12px;border-radius:9999px}
+  .shell-nav nav a:hover{background:#DDD5C9;color:#1B1726}
+  .view-toggle{display:inline-flex;padding:3px;border-radius:9999px;background:#DDD5C9}
+  .view-toggle button{border:0;background:transparent;font-size:12px;font-weight:600;padding:6px 12px;border-radius:9999px;color:#575068}
+  .view-toggle button[aria-pressed="true"]{background:#FFFFFF;color:#53387E;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .g-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #CFC5B7;background:#F6F3EE;font-size:12px;font-weight:600;padding:7px 14px;border-radius:9999px;color:#1B1726;margin-left:auto}
+  .g-toggle .g-dot{width:8px;height:8px;border-radius:9999px;border:1.5px dashed #9A5B13}
+  .g-toggle[aria-pressed="true"]{background:#53387E;border-color:#53387E;color:#FFFFFF}
+  .g-toggle[aria-pressed="true"] .g-dot{border-color:#FFFFFF}
+  main.sheet{max-width:1680px;margin:0 auto;padding:32px 24px 80px;display:flex;flex-direction:column;gap:64px}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:20px}
+  .sec-head .kicker{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9A5B13}
+  .sec-head h2{margin:4px 0 0;font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1}
+  .sec-head p{margin:0;max-width:56ch;font-size:14px;color:#575068}
+  .pairs{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .sheet[data-view="light"] .pairs,.sheet[data-view="dark"] .pairs{grid-template-columns:1fr}
+  .sheet[data-view="light"] .is-dark,.sheet[data-view="dark"] .is-light{display:none}
+  @media (max-width:900px){.pairs{grid-template-columns:1fr}}
+  .frame-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#575068;margin-bottom:8px}
+  .frame-label svg.lucide{width:14px;height:14px}
+  .fit{border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(27,23,38,.08),0 24px 48px -24px rgba(27,23,38,.35);border:1px solid #D3CABD}
+  .frame{width:1280px;transform-origin:top left}
+
+  /* ---------- Shared UI ---------- */
+  .serif{font-family:var(--serif)}
+  .muted{color:var(--muted)}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .display{font-family:var(--serif);font-weight:600;font-size:48px;line-height:1.08;letter-spacing:-.01em;margin:0}
+  .h1{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.15;margin:0}
+  .h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.2;margin:0}
+  .h3{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.25;margin:0}
+  .body{font-size:16px;line-height:1.6}
+  .ui{font-size:14px;line-height:1.45}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:8px;border:1px solid transparent;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;transition:background .2s,border-color .2s,filter .2s,color .2s}
+  .btn-primary{background:var(--primary);color:var(--on-primary)}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .btn-secondary{background:transparent;color:var(--primary);border-color:color-mix(in srgb,var(--primary) 50%,transparent)}
+  .btn-secondary:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+  .btn-ghost{background:transparent;color:var(--text)}
+  .btn-ghost:hover{background:var(--surface2)}
+  .btn-sm{height:36px;padding:0 14px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+  .icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .icon-btn:hover{background:var(--surface2)}
+  .icon-btn.round{border-radius:9999px}
+
+  .search{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 0 16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted)}
+  .search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+  .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16px;color:var(--text)}
+  .search input::placeholder{color:var(--muted)}
+  .mic{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;border:0;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);position:relative}
+  .mic.listening{background:var(--primary);color:var(--on-primary)}
+  .mic.listening::after{content:"";position:absolute;inset:-4px;border-radius:12px;border:2px solid var(--primary);animation:pulse 1.2s ease-out infinite}
+  @keyframes pulse{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.25)}}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 14px;border-radius:9999px;font-size:14px;font-weight:500;background:color-mix(in srgb,var(--primary) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 28%,transparent);color:var(--text)}
+  .chip button{display:grid;place-items:center;width:22px;height:22px;border-radius:9999px;border:0;background:transparent;color:var(--muted)}
+  .chip button:hover{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--text)}
+  .chip svg.lucide{width:14px;height:14px}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;font-weight:600;letter-spacing:.01em;border:1px solid}
+  .badge svg.lucide{width:14px;height:14px}
+  .badge-cc0{color:var(--success);background:color-mix(in srgb,var(--success) 10%,transparent);border-color:color-mix(in srgb,var(--success) 32%,transparent)}
+  .badge-fair{color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:color-mix(in srgb,var(--warn) 32%,transparent)}
+
+  .select-wrap{position:relative;display:inline-flex}
+  .select-wrap select{appearance:none;height:44px;padding:0 40px 0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);font-size:14px;font-weight:500;color:var(--text);min-width:180px}
+  .select-wrap svg.lucide{position:absolute;right:12px;top:13px;pointer-events:none;color:var(--muted)}
+  .field-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+
+  .switch{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;padding:0;font-size:14px;font-weight:500;color:var(--text)}
+  .switch .track{width:42px;height:24px;border-radius:9999px;background:var(--border);position:relative;transition:background .2s}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9999px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
+  .switch[aria-checked="true"] .track{background:var(--success)}
+  .switch[aria-checked="true"] .track::after{transform:translateX(18px)}
+
+  .seg{display:inline-flex;padding:4px;gap:4px;border-radius:8px;background:var(--surface2);border:1px solid var(--border)}
+  .seg button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:14px;font-weight:500;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .seg svg.lucide{width:16px;height:16px}
+
+  /* Gestalt · Dirección común — todo lo que se mueve junto, se lee junto */
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 80ms)}
+  .fwd svg:last-child,.back svg:first-child{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+  .fwd:hover svg:last-child{transform:translateX(4px)}
+  .back:hover svg:first-child{transform:translateX(-4px)}
+
+  /* Card — Similitud (misma anatomía) + Proximidad (4 / 16 / 24) + Dirección común (hover) */
+  .art-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;text-align:left;padding:0;transition:box-shadow .3s,border-color .3s;color:inherit;text-decoration:none}
+  .btn,.logo{text-decoration:none}
+  .art-card:hover{box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--primary) 40%,var(--border))}
+  .art-card .media{aspect-ratio:4/3;overflow:hidden;background:var(--surface2)}
+  .art-card .media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .art-card:hover .media img{transform:scale(1.04)}
+  .art-card .meta{display:flex;flex-direction:column;gap:16px;padding:16px 16px 20px}
+  .meta-group{display:flex;flex-direction:column;gap:4px}
+  .artist{font-size:14px;color:var(--muted)}
+  .art-card .foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .art-card .go{display:grid;place-items:center;width:32px;height:32px;border-radius:9999px;color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 30%,transparent)}
+  .art-card .go svg.lucide{width:16px;height:16px}
+  .art-card .drift{transition:transform .35s cubic-bezier(.2,.7,.2,1),color .3s}
+  .art-card:hover .drift{transform:translateX(6px)}
+  .art-card:hover .go{color:var(--on-primary);background:var(--primary);border-color:var(--primary)}
+  .work-title{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.25;margin:0;color:var(--text)}
+
+  /* Gestalt overlay (shell toggle) */
+  .sheet[data-gestalt="on"] [data-g]{position:relative;outline:1.5px dashed var(--gc,var(--accent));outline-offset:4px;border-radius:8px}
+  .sheet[data-gestalt="on"] [data-g]::after{content:attr(data-g);position:absolute;z-index:5;top:-14px;left:8px;padding:2px 8px;border-radius:9999px;font:600 11px/1.4 var(--sans);letter-spacing:.02em;white-space:nowrap;background:var(--gc,var(--accent));color:var(--bg);pointer-events:none}
+  [data-gk="sim"]{--gc:var(--primary)}[data-gk="prox"]{--gc:var(--accent)}[data-gk="dir"]{--gc:var(--success)}
+  .sheet[data-gestalt="on"] [data-g]::after{top:-26px}
+  .sheet[data-gestalt="on"] .art-card [data-g]::after{left:auto;right:4px}
+  .gestalt p.h3{font-size:20px;line-height:1.3}
+  .sheet[data-gestalt="on"] .art-card{overflow:visible}
+
+  .skel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .skel .b{background:linear-gradient(90deg,var(--surface2) 0%,color-mix(in srgb,var(--surface2) 55%,var(--surface)) 50%,var(--surface2) 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:6px}
+  @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+  .state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:32px 24px;border-radius:12px;border:1px dashed var(--border);background:var(--surface)}
+  .state .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:9999px}
+  .state .ic svg.lucide{width:22px;height:22px}
+  .state p{margin:0}
+
+  /* Header */
+  .app-header{display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 48px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .logo{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}
+  .logo .word{font-family:var(--serif);font-weight:600;font-size:26px;letter-spacing:.005em}
+  .logo .word em{font-style:italic;color:var(--primary)}
+  .app-nav{display:flex;align-items:center;gap:8px}
+  .app-nav a{position:relative;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;padding:10px 14px;border-radius:8px}
+  .app-nav a:hover{color:var(--text)}
+  .app-nav a[aria-current="page"]{color:var(--primary)}
+  .app-nav a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:var(--accent)}
+  .t-light .ic-sun,.t-dark .ic-moon{display:none}
+  .header-sep{width:1px;height:24px;background:var(--border);margin:0 8px}
+
+  /* Home */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center;padding:80px 48px 72px}
+  .hero-copy{display:flex;flex-direction:column;gap:40px}
+  .hero-head{display:flex;flex-direction:column;gap:16px}
+  .hero-copy .lead{max-width:46ch;margin:0;font-size:17px;line-height:1.65;color:var(--muted)}
+  .hero-actions{display:flex;gap:12px}
+  .hero-stats{display:flex;gap:40px;padding-top:24px;border-top:1px solid var(--border);font-size:14px;color:var(--muted)}
+  .hero-stats div{display:flex;flex-direction:column;gap:4px}
+  .hero-stats strong{display:block;font-family:var(--serif);font-size:26px;font-weight:600;color:var(--text);line-height:1.1}
+  .halo{position:relative;justify-self:center;width:440px}
+  .halo::before{content:"";position:absolute;inset:-64px;z-index:0;background:radial-gradient(42% 40% at 28% 30%,color-mix(in srgb,var(--primary) 34%,transparent),transparent 70%),radial-gradient(38% 36% at 78% 72%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 72%);filter:blur(28px)}
+  .gilt{position:relative;z-index:1;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+  .gilt .inner{border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:4px;padding:6px}
+  .gilt img{display:block;width:100%;border-radius:2px}
+  .caption{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:16px}
+  .caption .cg{display:flex;flex-direction:column;gap:2px}
+  .section{padding:0 48px 72px}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .app-footer{display:flex;justify-content:space-between;align-items:center;padding:24px 48px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+
+  /* Gallery */
+  .page-head{padding:48px 48px 24px;display:flex;flex-direction:column;gap:8px}
+  .toolbar{margin:0 48px 24px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;gap:20px}
+  .toolbar .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
+  .toolbar .spacer{flex:1}
+  .active-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:20px;border-top:1px solid var(--border)}
+  .counter{margin-left:auto;font-size:14px;color:var(--muted)}
+  .counter strong{color:var(--text);font-weight:600}
+  .gallery-grid{padding:0 48px 32px}
+  .load-more{display:flex;justify-content:center;padding:0 48px 64px}
+
+  /* Detail */
+  .detail{display:grid;grid-template-columns:7fr 5fr;gap:64px;padding:24px 48px 80px;align-items:start}
+  .detail-figure .gilt img{aspect-ratio:4/5;object-fit:cover}
+  .dom{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+  .dom-bar{display:flex;height:14px;border-radius:9999px;overflow:hidden;border:1px solid var(--border)}
+  .dom-bar span{flex:1}
+  .dom-hex{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .detail-info{display:flex;flex-direction:column;gap:24px;padding-top:8px}
+  .artist-link{color:var(--primary);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .artist-link:hover{text-decoration-thickness:2px}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:12px 24px;margin:0;padding:20px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:14px}
+  .facts dt{display:flex;align-items:center;gap:8px;color:var(--muted)}
+  .facts dt svg.lucide{width:16px;height:16px}
+  .facts dd{margin:0;color:var(--text);font-weight:500}
+  .actions{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px}
+  .actions .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .player{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+  .player .pl-label{display:flex;flex-direction:column;gap:2px;min-width:118px;font-size:12px;color:var(--muted)}
+  .player .pl-label strong{font-size:14px;color:var(--text);font-weight:600}
+  .player .ctrl{display:flex;gap:4px}
+  .player .ctrl button{display:grid;place-items:center;width:34px;height:34px;border-radius:9999px;border:1px solid var(--border);background:transparent;color:var(--text)}
+  .player .ctrl button.main{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+  .player .ctrl svg.lucide{width:16px;height:16px}
+  .progress{flex:1;height:4px;border-radius:9999px;background:var(--surface2);overflow:hidden}
+  .progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s linear}
+  .time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
+  .curatorial{display:flex;flex-direction:column;gap:12px}
+  .curatorial p{margin:0;max-width:62ch;font-size:16px;line-height:1.65}
+  .lang-note{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .lang-note svg.lucide{width:14px;height:14px}
+
+  /* Style guide */
+  .sg{padding:56px}
+  .sg-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding-bottom:40px;border-bottom:1px solid var(--border)}
+  .sg-block{padding:40px 0;border-bottom:1px solid var(--border)}
+  .sg-block:last-child{border-bottom:0;padding-bottom:0}
+  .sg-title{display:flex;align-items:baseline;gap:16px;margin-bottom:24px}
+  .sg-title .eyebrow{min-width:120px}
+  .sg-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .panel{padding:32px;border-radius:12px;border:1px solid var(--border)}
+  .logo-tile{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:180px}
+  .logo-tile .lock{display:flex;align-items:center;gap:16px}
+  .logo-tile .lock .word{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1}
+  .logo-tile .lock .word em{font-style:italic;color:var(--primary)}
+  .logo-tile .tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+  .iso-set{display:flex;align-items:flex-end;gap:16px;color:var(--muted);font-size:11px}
+  .iso-set div{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  .sw{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--surface)}
+  .sw .chip-c{height:72px;display:flex;align-items:flex-end;padding:8px;font-size:12px;font-weight:600}
+  .sw .info{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;font-size:12px}
+  .sw .info strong{font-size:13px}
+  .sw .hex{font-variant-numeric:tabular-nums;letter-spacing:.04em;color:var(--muted)}
+  .sw .aa{margin-top:4px;font-weight:600}
+  .type-row{display:grid;grid-template-columns:180px 1fr 220px;align-items:baseline;gap:24px;padding:16px 0;border-top:1px solid var(--border)}
+  .type-row:first-child{border-top:0}
+  .type-row .spec{font-size:12px;color:var(--muted)}
+  .tokens{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+  .space-scale{display:flex;align-items:flex-end;gap:16px}
+  .space-scale div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .space-scale span{display:block;background:color-mix(in srgb,var(--primary) 22%,transparent);border:1px solid color-mix(in srgb,var(--primary) 45%,transparent)}
+  .radius-set{display:flex;gap:16px;align-items:center}
+  .radius-set div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .kit{display:flex;flex-direction:column;gap:28px}
+  .kit h4{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .kit .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .kit .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .gestalt{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .gestalt .g{display:flex;flex-direction:column;gap:12px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+  .gestalt .demo{height:96px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:8px;background:var(--surface2)}
+  .gestalt p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+  .gestalt .g{border-top:3px solid var(--gc)}
+  .gestalt ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:var(--text)}
+  .gestalt li{display:flex;gap:8px}
+  .gestalt li::before{content:"";flex:none;width:6px;height:6px;margin-top:7px;border-radius:9999px;background:var(--gc)}
+  .gestalt .k{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .demo-sim{display:grid;grid-template-columns:repeat(4,22px);gap:10px}
+  .demo-sim span{width:22px;height:22px;border-radius:9999px;background:var(--border)}
+  .demo-sim span.on{background:var(--primary)}
+  .demo-prox{display:flex;gap:28px}
+  .demo-prox div{display:grid;grid-template-columns:repeat(2,18px);gap:4px}
+  .demo-prox span{width:18px;height:18px;border-radius:4px;background:var(--accent)}
+  .demo-dir{position:relative;width:180px;height:56px}
+  .demo-dir span{position:absolute;width:16px;height:16px;border-radius:9999px;background:var(--border)}
+  .demo-dir span.mv{background:var(--success);animation:drift 2.4s cubic-bezier(.5,0,.5,1) infinite alternate}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(36px)}}
+  .annot{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+  .annot::before{content:"";width:16px;height:1px;background:var(--accent)}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="shell-nav">
+  <a class="brand" href="#guia"><span id="shell-logo"></span>Nébul'Atelier <span style="font-family:var(--sans);font-size:12px;font-weight:500;color:#575068">· Sistema de diseño</span></a>
+  <nav aria-label="Láminas">
+    <a href="#guia">Guía de estilos</a><a href="#home">Inicio</a><a href="#galeria">Galería</a><a href="#detalle">Detalle</a>
+  </nav>
+  <button class="g-toggle" id="g-toggle" aria-pressed="false"><span class="g-dot" aria-hidden="true"></span>Ver capas Gestalt</button>
+  <div class="view-toggle" role="group" aria-label="Modo de vista">
+    <button data-view="both" aria-pressed="true">Lado a lado</button>
+    <button data-view="light" aria-pressed="false">Solo claro</button>
+    <button data-view="dark" aria-pressed="false">Solo oscuro</button>
+  </div>
+</header>
+
+<main class="sheet" id="sheet" data-view="both">
+  <section id="guia" aria-labelledby="h-guia">
+    <div class="sec-head">
+      <div><div class="kicker">Lámina 1</div><h2 id="h-guia">Guía de estilos</h2></div>
+      <p>Logotipo, color con contraste verificado en vivo, escala tipográfica, tokens de espaciado y el kit de componentes en ambos modos.</p>
+    </div>
+    <div class="fit"><div class="frame t-light" data-screen="guide"></div></div>
+  </section>
+
+  <section id="home" aria-labelledby="h-home">
+    <div class="sec-head">
+      <div><div class="kicker">Lámina 2</div><h2 id="h-home">Pantalla de inicio</h2></div>
+      <p>Hero editorial con obra maestra enmarcada y halo de nebulosa. El botón Sol/Luna de cada boceto cambia su tema.</p>
+    </div>
+    <div class="pairs">
+      <div class="is-light"><div class="frame-label"><i data-lucide="sun"></i>Modo claro — Atelier de Mañana</div><div class="fit"><div class="frame t-light" data-screen="home"></div></div></div>
+      <div class="is-dark"><div class="frame-label"><i data-lucide="moon"></i>Modo oscuro — Pinacoteca de Nébula</div><div class="fit"><div class="frame t-dark" data-screen="home"></div></div></div>
+    </div>
+  </section>
+
+  <section id="galeria" aria-labelledby="h-gal">
+    <div class="sec-head">
+      <div><div class="kicker">Lámina 3</div><h2 id="h-gal">Galería</h2></div>
+      <p>Búsqueda en tiempo real, voz, filtros, CC0 y orden funcionan: prueba a escribir, quitar chips u ordenar por año.</p>
+    </div>
+    <div class="pairs">
+      <div class="is-light"><div class="frame-label"><i data-lucide="sun"></i>Modo claro</div><div class="fit"><div class="frame t-light" data-screen="gallery"></div></div></div>
+      <div class="is-dark"><div class="frame-label"><i data-lucide="moon"></i>Modo oscuro</div><div class="fit"><div class="frame t-dark" data-screen="gallery"></div></div></div>
+    </div>
+  </section>
+
+  <section id="detalle" aria-labelledby="h-det">
+    <div class="sec-head">
+      <div><div class="kicker">Lámina 4</div><h2 id="h-det">Detalle de obra · /artworks/:id</h2></div>
+      <p>Color dominante extraído de la imagen, traducción ES/EN y audioguía por voz (síntesis del navegador).</p>
+    </div>
+    <div class="pairs">
+      <div class="is-light"><div class="frame-label"><i data-lucide="sun"></i>Modo claro</div><div class="fit"><div class="frame t-light" data-screen="detail"></div></div></div>
+      <div class="is-dark"><div class="frame-label"><i data-lucide="moon"></i>Modo oscuro</div><div class="fit"><div class="frame t-dark" data-screen="detail"></div></div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const ART = [
+  {id:1,img:'hero',t:'Nocturno sobre el puerto',a:'Élise Marchand',y:1889,type:'Pintura',dept:'Arte europeo',cc0:true,pos:'50% 40%'},
+  {id:2,img:'a1',t:'Almiares al ocaso',a:'Théo Lavigne',y:1891,type:'Pintura',dept:'Arte europeo',cc0:true},
+  {id:3,img:'a2',t:'Muchacha con perla',a:'Johanna Verkade',y:1665,type:'Pintura',dept:'Arte europeo',cc0:true},
+  {id:4,img:'a3',t:'Domingo junto al Sena',a:'Lucien Morel',y:1886,type:'Pintura',dept:'Arte europeo',cc0:true},
+  {id:5,img:'a4',t:'Ola frente al monte nevado',a:'Kenji Aoyama',y:1831,type:'Grabado',dept:'Arte asiático',cc0:true},
+  {id:6,img:'a5',t:'Bodegón con copa de plata',a:'Maria van Oost',y:1612,type:'Pintura',dept:'Arte europeo',cc0:true},
+  {id:7,img:'hero',t:'Nébula azul nº 7',a:'Ana Ruiz Calvet',y:1962,type:'Pintura',dept:'Arte moderno',cc0:false,pos:'50% 10%'},
+  {id:8,img:'a4',t:'Estudio de marea',a:'Kenji Aoyama',y:1834,type:'Grabado',dept:'Arte asiático',cc0:true,pos:'15% 60%'},
+  {id:9,img:'a1',t:'Campo de agosto',a:'Marta Ibáñez',y:1958,type:'Pintura',dept:'Arte moderno',cc0:false,pos:'80% 70%'},
+  {id:10,img:'a3',t:'Paseantes con sombrilla',a:'Lucien Morel',y:1884,type:'Dibujo',dept:'Arte europeo',cc0:true,pos:'70% 50%'},
+  {id:11,img:'a5',t:'Vanitas en carmesí',a:'Pieter Hals',y:1640,type:'Pintura',dept:'Arte europeo',cc0:true,pos:'20% 50%'},
+  {id:12,img:'a2',t:'Retrato en índigo',a:'Oskar Lindqvist',y:1971,type:'Pintura',dept:'Arte moderno',cc0:false,pos:'50% 20%'},
+];
+const TOTAL = 48;
+
+const logoSvg = (s=36) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="1.5" y="1.5" width="37" height="37" rx="4" fill="none" stroke="var(--primary,#53387E)" stroke-width="1.4"/>
+  <rect x="5" y="5" width="30" height="30" rx="2" fill="none" stroke="var(--primary,#53387E)" stroke-width=".7" opacity=".45"/>
+  <path d="M20 8C20.9 16.4 23.6 19.1 32 20C23.6 20.9 20.9 23.6 20 32C19.1 23.6 16.4 20.9 8 20C16.4 19.1 19.1 16.4 20 8Z" fill="var(--accent,#B46924)"/>
+</svg>`;
+document.getElementById('shell-logo').innerHTML = logoSvg(28);
+
+const badge = cc0 => cc0
+  ? `<span class="badge badge-cc0"><i data-lucide="badge-check"></i>Dominio Público CC0</span>`
+  : `<span class="badge badge-fair"><i data-lucide="scale"></i>Fair Use Académico</span>`;
+
+const workId = (t, a, y, tag='h3') => `<div class="meta-group drift" data-g="Proximidad · 4px" data-gk="prox"><${tag} class="work-title">${t}</${tag}><span class="artist">${a} · ${y}</span></div>`;
+
+const card = (a, i=0) => `<a class="art-card rise" style="--i:${i}" href="#detalle" aria-label="${a.t}, ${a.a}, ${a.y}">
+  <div class="media"><img src="./img/${a.img}.jpg" alt="${a.t}, de ${a.a}" style="object-position:${a.pos||'50% 50%'}" loading="lazy"></div>
+  <div class="meta">
+    ${workId(a.t, a.a, a.y)}
+    <div class="foot">${badge(a.cc0)}<span class="go drift" aria-hidden="true"><i data-lucide="arrow-right"></i></span></div>
+  </div></a>`;
+
+const header = active => `<header class="app-header">
+  <a class="logo" href="#home">${logoSvg(36)}<span class="word">Nébul<em>'</em>Atelier</span></a>
+  <div class="app-nav">
+    <nav aria-label="Principal" style="display:flex;gap:4px">
+      <a href="#home" ${active==='home'?'aria-current="page"':''}>Inicio</a>
+      <a href="#galeria" ${active==='gallery'?'aria-current="page"':''}>Galería</a>
+    </nav>
+    <span class="header-sep" aria-hidden="true"></span>
+    <button class="icon-btn round" data-act="theme" aria-label="Cambiar tema claro / oscuro">
+      <span class="ic-moon"><i data-lucide="moon"></i></span><span class="ic-sun"><i data-lucide="sun"></i></span>
+    </button>
+  </div></header>`;
+
+const footer = () => `<footer class="app-footer"><span>Nébul'Atelier · Museo virtual</span><span>Datos e imágenes vía API pública del Art Institute of Chicago</span></footer>`;
+
+/* ---------- Screens ---------- */
+function renderHome(){
+  const feat = [ART[1],ART[2],ART[4]];
+  return header('home') + `
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="hero-head rise" style="--i:0" data-g="Proximidad · 16px" data-gk="prox">
+        <span class="eyebrow">Colección abierta · Art Institute of Chicago</span>
+        <h1 class="display text-balance">Donde la luz de las estrellas aprendió a pintar.</h1>
+        <p class="lead">Recorre siglos de pinceladas en un atelier sin muros. Busca con tu voz, escucha cada obra y descubre los colores que la hicieron eterna.</p>
+      </div>
+      <div class="hero-actions rise" style="--i:1" data-g="Dirección común → avanzar" data-gk="dir">
+        <a class="btn btn-primary fwd" href="#galeria">Explorar la colección<i data-lucide="arrow-right"></i></a>
+        <a class="btn btn-secondary fwd" href="#detalle">Obra del día<i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="hero-stats rise" style="--i:2" data-g="Similitud · misma forma" data-gk="sim">
+        <div><strong>120 000+</strong>obras catalogadas</div>
+        <div><strong>50 000+</strong>en dominio público</div>
+        <div><strong>5 000</strong>años de historia</div>
+      </div>
+    </div>
+    <figure class="halo rise" style="margin:0;--i:1">
+      <div class="gilt"><div class="inner"><img src="./img/hero.jpg" alt="Nocturno sobre el puerto: cielo estrellado violeta sobre un puerto con veleros y reflejos ámbar" style="aspect-ratio:4/5;object-fit:cover"></div></div>
+      <figcaption class="caption" data-g="Similitud · ficha de obra" data-gk="sim">
+        ${workId('Nocturno sobre el puerto','Élise Marchand',1889,'span')}
+        ${badge(true)}
+      </figcaption>
+    </figure>
+  </section>
+  <section class="section">
+    <div class="section-head">
+      <div style="display:flex;flex-direction:column;gap:6px" data-g="Proximidad · 6px" data-gk="prox"><span class="eyebrow">Selección curatorial</span><h2 class="h2">Obras destacadas</h2></div>
+      <a class="btn btn-ghost btn-sm fwd" href="#galeria">Ver toda la galería<i data-lucide="arrow-right"></i></a>
+    </div>
+    <div class="grid3" data-g="Similitud · tarjetas idénticas · Dirección común al entrar" data-gk="sim">${feat.map(card).join('')}</div>
+  </section>` + footer();
+}
+
+function renderGallery(){
+  return header('gallery') + `
+  <div class="page-head rise" data-g="Proximidad · 8px" data-gk="prox">
+    <span class="eyebrow">Colección</span>
+    <h1 class="h1">Galería</h1>
+    <p class="ui muted" style="margin:0">Explora, filtra y ordena las obras de la colección en tiempo real.</p>
+  </div>
+  <div class="toolbar rise" style="--i:1">
+    <label class="search" data-g="Similitud · campo de entrada" data-gk="sim"><i data-lucide="search"></i><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar obras</span>
+      <input type="search" data-in="q" placeholder="Busca por título, artista o técnica…" autocomplete="off">
+      <button class="mic" data-act="mic" aria-label="Buscar por voz"><i data-lucide="mic"></i></button>
+    </label>
+    <div class="row">
+      <div style="display:flex;gap:16px;align-items:flex-end" data-g="Proximidad · filtrar" data-gk="prox"><div><span class="field-label">Tipo de obra</span><span class="select-wrap"><select data-in="type" aria-label="Tipo de obra"><option value="">Todos los tipos</option><option>Pintura</option><option>Grabado</option><option>Dibujo</option></select><i data-lucide="chevron-down"></i></span></div>
+      <div><span class="field-label">Departamento</span><span class="select-wrap"><select data-in="dept" aria-label="Departamento"><option value="">Todos los departamentos</option><option>Arte europeo</option><option>Arte asiático</option><option>Arte moderno</option></select><i data-lucide="chevron-down"></i></span></div>
+      <div style="height:44px;display:flex;align-items:center;padding-left:8px"><button class="switch" role="switch" aria-checked="false" data-act="cc0"><span class="track"></span>Solo Dominio Público (CC0)</button></div></div>
+      <span class="spacer"></span>
+      <div style="display:flex;gap:16px;align-items:flex-end" data-g="Proximidad · ordenar" data-gk="prox"><div><span class="field-label">Ordenar por</span><div class="seg" role="group" aria-label="Campo de orden"><button data-act="sort" data-v="title" aria-pressed="true">Título</button><button data-act="sort" data-v="year" aria-pressed="false">Año</button></div></div>
+      <div><span class="field-label">Dirección</span><div class="seg" role="group" aria-label="Dirección de orden"><button data-act="dir" data-v="asc" aria-pressed="true"><i data-lucide="arrow-up"></i>Asc</button><button data-act="dir" data-v="desc" aria-pressed="false"><i data-lucide="arrow-down"></i>Desc</button></div></div></div>
+    </div>
+    <div class="active-row" data-out="chips" data-g="Similitud · chips = filtros" data-gk="sim"></div>
+  </div>
+  <div class="gallery-grid" data-out="grid"></div>
+  <div class="load-more"><button class="btn btn-secondary fwd">Cargar 12 obras más<i data-lucide="arrow-down"></i></button></div>` + footer();
+}
+
+const DESC = {
+  en:[
+    "Painted over a single autumn night on the quay at Honfleur, this nocturne captures the moment when lamplight and starlight meet on the surface of the water. Marchand worked wet-into-wet, dragging violet and ultramarine through still-soft passages of lead white to evoke a sky that seems to breathe.",
+    "The amber reflections, laid down with a palette knife, anchor the composition and lead the eye toward the moored boats, whose masts echo the vertical rhythm of the stars."
+  ],
+  es:[
+    "Pintado durante una sola noche de otoño en el muelle de Honfleur, este nocturno captura el instante en que la luz de los faroles y la de las estrellas se encuentran sobre el agua. Marchand trabajó húmedo sobre húmedo, arrastrando violeta y ultramar sobre el blanco de plomo aún fresco para evocar un cielo que parece respirar.",
+    "Los reflejos ámbar, aplicados con espátula, anclan la composición y conducen la mirada hacia los barcos amarrados, cuyos mástiles repiten el ritmo vertical de las estrellas."
+  ]
+};
+
+function renderDetail(){
+  return header('gallery') + `
+  <div style="padding:24px 48px 0"><a class="btn btn-ghost btn-sm back" href="#galeria" style="margin-left:-14px" data-g="Dirección común ← volver" data-gk="dir"><i data-lucide="arrow-left"></i>Volver a la galería</a></div>
+  <article class="detail">
+    <div class="detail-figure rise">
+      <div class="gilt"><div class="inner"><img data-out="art" src="./img/hero.jpg" alt="Nocturno sobre el puerto: cielo estrellado violeta sobre un puerto con veleros y reflejos ámbar"></div></div>
+      <div class="dom">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="ui" style="font-weight:600">Color dominante</span><span class="ui muted">Extraído de la imagen</span></div>
+        <div class="dom-bar" data-out="dombar"></div>
+        <div class="dom-hex" data-out="domhex"></div>
+      </div>
+    </div>
+    <div class="detail-info rise" style="--i:1">
+      <div style="display:flex;flex-direction:column;gap:12px" data-g="Similitud · misma ficha que la tarjeta" data-gk="sim">
+        <span class="eyebrow">Pintura · Arte europeo</span>
+        <h1 class="h1">Nocturno sobre el puerto</h1>
+        <div class="ui" style="display:flex;gap:8px;align-items:center;font-size:16px"><a class="artist-link" href="#galeria">Élise Marchand</a><span class="muted">francesa, 1851–1923 · 1889</span></div>
+        <div>${badge(true)}</div>
+      </div>
+      <dl class="facts" data-g="Proximidad · ficha técnica" data-gk="prox">
+        <dt><i data-lucide="palette"></i>Técnica</dt><dd>Óleo sobre lienzo</dd>
+        <dt><i data-lucide="ruler"></i>Dimensiones</dt><dd>92,1 × 73,7 cm</dd>
+        <dt><i data-lucide="map-pin"></i>Sala</dt><dd>Galería 240 · Impresionismo</dd>
+        <dt><i data-lucide="calendar"></i>Adquisición</dt><dd>Legado de la Fundación Lumière, 1926</dd>
+      </dl>
+      <div class="actions">
+        <div class="top">
+          <button class="btn btn-secondary btn-sm" data-act="translate"><i data-lucide="languages"></i><span data-out="tlabel">Ver original</span></button>
+          <div style="display:flex;gap:8px"><button class="icon-btn" aria-label="Guardar en favoritos"><i data-lucide="bookmark"></i></button><button class="icon-btn" aria-label="Compartir"><i data-lucide="share-2"></i></button></div>
+        </div>
+        <div class="player" aria-label="Audioguía por voz">
+          <div class="pl-label"><strong>Audioguía por voz</strong><span data-out="pstate">Lista · 0:40</span></div>
+          <div class="ctrl" data-g="Similitud · controles" data-gk="sim">
+            <button class="main" data-act="play" aria-label="Reproducir"><i data-lucide="play"></i></button>
+            <button data-act="pause" aria-label="Pausar"><i data-lucide="pause"></i></button>
+            <button data-act="stop" aria-label="Detener"><i data-lucide="square"></i></button>
+          </div>
+          <div class="progress" aria-hidden="true"><span data-out="bar"></span></div>
+          <span class="time" data-out="time">0:00</span>
+        </div>
+      </div>
+      <section class="curatorial">
+        <h2 class="h2">Nota curatorial</h2>
+        <div data-out="desc" style="display:flex;flex-direction:column;gap:12px"></div>
+        <span class="lang-note" data-out="lnote"></span>
+      </section>
+    </div>
+  </article>` + footer();
+}
+
+function renderGuide(){
+  const light = [['Fondo pantalla','#F6F3EE','Marfil pergamino','#1B1726'],['Superficie','#FFFFFF','Tarjetas · Header','#1B1726'],['Superficie 2','#EFEAE2','Inputs · Filtros','#1B1726'],['Borde','#E2DACF','Separador',null],['Texto principal','#1B1726','Títulos · cuerpo','#F6F3EE'],['Texto secundario','#575068','Metadatos','#F6F3EE'],['Primario','#53387E','Violeta nébula','#F6F3EE'],['Acento','#B46924','Ámbar ocre','#F6F3EE'],['Éxito CC0','#256847','Semántico','#F6F3EE'],['Aviso Fair Use','#9A5B13','Semántico','#F6F3EE'],['Error','#B4232C','Semántico','#F6F3EE']];
+  const dark = [['Fondo pantalla','#0F0D17','Obsidiana índigo','#F4EFE6'],['Superficie','#191625','Tarjetas · Header','#F4EFE6'],['Superficie 2','#231F33','Inputs · Filtros','#F4EFE6'],['Borde','#2F2945','Separador',null],['Texto principal','#F4EFE6','Títulos · cuerpo','#0F0D17'],['Texto secundario','#ABA3BE','Metadatos','#0F0D17'],['Primario','#B69DF8','Amatista estelar','#0F0D17'],['Acento','#E5A952','Oro alquímico','#0F0D17'],['Éxito CC0','#6BD49B','Semántico','#0F0D17'],['Aviso Fair Use','#F2BE63','Semántico','#0F0D17'],['Error','#F2747C','Semántico','#0F0D17']];
+  const sw = (list) => list.map(([n,h,r,vs]) => {
+    const isText = ['Texto principal','Texto secundario','Primario','Acento','Éxito CC0','Aviso Fair Use','Error'].includes(n);
+    const ratio = vs ? contrast(h,vs) : null;
+    const pass = ratio && ratio >= 4.5;
+    return `<div class="sw"><div class="chip-c" style="background:${h};color:${vs||'transparent'}">${vs?'Aa':''}</div>
+      <div class="info"><strong>${n}</strong><span class="hex">${h}</span><span class="muted">${r}</span>
+      <span class="aa" style="color:${ratio ? (pass?'var(--success)':'var(--error)') : 'var(--muted)'}">${ratio ? `${pass?'AA ✓':'✗'} ${ratio.toFixed(1)}:1 ${isText?'s/ fondo':'c/ texto'}` : 'Uso no textual'}</span></div></div>`;
+  }).join('');
+
+  const kit = () => `<div class="kit">
+    <div><h4>Botones · Similitud</h4><div class="row">
+      <button class="btn btn-primary">Explorar la colección</button>
+      <button class="btn btn-secondary">Secundario</button>
+      <button class="btn btn-ghost">Ghost</button>
+      <button class="btn btn-primary" disabled>Deshabilitado</button></div></div>
+    <div><h4>Buscador con voz</h4>
+      <label class="search"><i data-lucide="search"></i><input type="search" placeholder="Busca por título, artista o técnica…" aria-label="Buscar obras"><button class="mic" data-act="mic" aria-label="Buscar por voz"><i data-lucide="mic"></i></button></label></div>
+    <div><h4>Filter chips · Badges</h4><div class="row">
+      <span class="chip">Pintura<button aria-label="Quitar filtro Pintura" data-act="rmchip-demo"><i data-lucide="x"></i></button></span>
+      <span class="chip">Arte europeo<button aria-label="Quitar filtro Arte europeo" data-act="rmchip-demo"><i data-lucide="x"></i></button></span>
+      ${badge(true)}${badge(false)}</div></div>
+    <div><h4>Tarjeta · Similitud + Proximidad + Dirección común</h4><div class="cards">
+      ${card(ART[3])}
+      <div class="skel" aria-label="Cargando obra" role="status"><div class="b" style="aspect-ratio:4/3;border-radius:0"></div>
+        <div style="padding:16px 16px 20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:8px"><div class="b" style="height:20px;width:80%"></div><div class="b" style="height:14px;width:50%"></div></div><div class="b" style="height:26px;width:140px;border-radius:9999px"></div></div></div>
+    </div><div class="row" style="margin-top:8px;justify-content:space-between"><span class="annot">Hover: ficha y flecha se desplazan juntas →</span><span class="annot">Skeleton con la misma anatomía</span></div></div>
+    <div><h4>Estados</h4><div class="cards">
+      <div class="state" role="alert"><span class="ic" style="background:color-mix(in srgb,var(--error) 12%,transparent);color:var(--error)"><i data-lucide="triangle-alert"></i></span>
+        <p class="h3">No pudimos cargar las obras</p><p class="ui muted">La API del museo no responde. Revisa tu conexión.</p>
+        <button class="btn btn-secondary btn-sm" data-act="retry"><i data-lucide="rotate-ccw"></i>Reintentar</button></div>
+      <div class="state"><span class="ic" style="background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)"><i data-lucide="search-x"></i></span>
+        <p class="h3">Sin resultados</p><p class="ui muted">Ninguna obra coincide con «nébula dorada».</p>
+        <button class="btn btn-ghost btn-sm">Limpiar filtros</button></div>
+    </div></div>
+  </div>`;
+
+  return `<div class="sg">
+    <div class="sg-intro">
+      <div style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Sistema de diseño · v1.0</span><h1 class="display">Guía de estilos</h1>
+      <p class="body muted" style="margin:0;max-width:60ch">Elegancia editorial de museo europeo sobre una interfaz contemporánea. Tonos fríos para el misterio, destellos cálidos para la chispa creativa. La obra es la protagonista; la UI, su marco.</p></div>
+      <div class="ui muted" style="text-align:right">Rejilla 8pt · Lucide 1.75px<br>WCAG AA ≥ 4.5:1</div>
+    </div>
+
+    <div class="sg-block"><div class="sg-title"><span class="eyebrow">Logotipo</span><span class="ui muted">Isotipo: estrella de 4 puntas en marco fino</span></div>
+      <div class="sg-2">
+        ${['t-light','t-dark'].map(t=>`<div class="panel logo-tile ${t}"><div><div class="lock">${logoSvg(64)}<span class="word">Nébul<em>'</em>Atelier</span></div><div class="tag">Museo virtual interactivo</div></div>
+          <div class="iso-set"><div>${logoSvg(40)}40</div><div>${logoSvg(28)}28</div><div>${logoSvg(20)}20</div></div></div>`).join('')}
+      </div></div>
+
+    <div class="sg-block"><div class="sg-title"><span class="eyebrow">Color</span><span class="ui muted">Contraste calculado en vivo sobre su fondo o texto de referencia</span></div>
+      <div class="sg-2">
+        <div class="panel t-light"><p class="h3">Atelier de Mañana</p><div class="swatches">${sw(light)}</div></div>
+        <div class="panel t-dark"><p class="h3">Pinacoteca de Nébula</p><div class="swatches">${sw(dark)}</div></div>
+      </div></div>
+
+    <div class="sg-block"><div class="sg-title"><span class="eyebrow">Tipografía</span><span class="ui muted">Cormorant Garamond SemiBold · Plus Jakarta Sans Regular/Medium</span></div>
+      <div>
+        <div class="type-row"><span class="ui muted">Display</span><span class="display">El cielo en óleo</span><span class="spec">Cormorant 600 · 48/52</span></div>
+        <div class="type-row"><span class="ui muted">H1</span><span class="h1">Nocturno sobre el puerto</span><span class="spec">Cormorant 600 · 36/41</span></div>
+        <div class="type-row"><span class="ui muted">H2</span><span class="h2">Obras destacadas</span><span class="spec">Cormorant 600 · 26/31</span></div>
+        <div class="type-row"><span class="ui muted">H3</span><span class="h3">Almiares al ocaso</span><span class="spec">Cormorant 600 · 20/25</span></div>
+        <div class="type-row"><span class="ui muted">Body</span><span class="body">Recorre siglos de pinceladas en un atelier sin muros, a tu ritmo.</span><span class="spec">Jakarta 400 · 16/26</span></div>
+        <div class="type-row"><span class="ui muted">UI</span><span class="ui" style="font-weight:500">Filtrar por departamento · Ordenar por año</span><span class="spec">Jakarta 500 · 14/20</span></div>
+        <div class="type-row"><span class="ui muted">Badge</span><span>${badge(true)}</span><span class="spec">Jakarta 600 · 12/16</span></div>
+      </div>
+      <div class="tokens">
+        <div class="panel" style="background:var(--surface)"><p class="ui" style="font-weight:600;margin:0 0 16px">Espaciado · rejilla 8pt</p>
+          <div class="space-scale">${[8,16,24,32,48,64].map(v=>`<div><span style="width:${v}px;height:${v}px"></span>${v}</div>`).join('')}</div></div>
+        <div class="panel" style="background:var(--surface)"><p class="ui" style="font-weight:600;margin:0 0 16px">Radios</p>
+          <div class="radius-set">
+            <div><span style="width:96px;height:44px;border-radius:8px;border:1.5px solid var(--primary)"></span>8 · botones / inputs</div>
+            <div><span style="width:96px;height:64px;border-radius:12px;border:1.5px solid var(--primary)"></span>12 · tarjetas</div>
+            <div><span style="width:96px;height:32px;border-radius:9999px;border:1.5px solid var(--primary)"></span>pill · chips / badges</div>
+          </div></div>
+      </div></div>
+
+    <div class="sg-block"><div class="sg-title"><span class="eyebrow">Componentes</span><span class="ui muted">Mismo kit, ambos modos</span></div>
+      <div class="sg-2"><div class="panel t-light">${kit()}</div><div class="panel t-dark">${kit()}</div></div></div>
+
+    <div class="sg-block"><div class="sg-title"><span class="eyebrow">Gestalt</span><span class="ui muted">Dónde se aplica cada ley</span></div>
+      <div class="gestalt">
+        <div class="g" data-gk="sim"><div class="demo"><div class="demo-sim" aria-hidden="true">${[1,0,1,0,1,0,1,0].map(o=>`<span class="${o?'on':''}"></span>`).join('')}</div></div>
+          <p class="h3" style="color:var(--text)">Similitud</p><p>Lo que se parece, significa lo mismo. Forma, color y tipografía idénticos agrupan elementos aunque estén separados.</p>
+          <span class="k">En las páginas</span><ul><li>Toda acción de avanzar usa botón de 8px con flecha final; toda etiqueta de licencia, pill semántica.</li><li>Las tres cifras del hero comparten serif 26px + etiqueta sans.</li><li>Filtros activos = chips; nunca botones.</li></ul>
+          <span class="k">En las tarjetas</span><ul><li>Una sola anatomía: imagen 4:3, título serif, «autor · año», badge y flecha.</li><li>La misma ficha se repite en el pie del hero y en el detalle.</li></ul></div>
+        <div class="g" data-gk="prox"><div class="demo"><div class="demo-prox" aria-hidden="true"><div><span></span><span></span><span></span><span></span></div><div><span></span><span></span><span></span><span></span></div></div></div>
+          <p class="h3" style="color:var(--text)">Proximidad</p><p>La distancia comunica relación. Escala 4 · 16 · 24 · 40px: cuanto más cerca, más pertenece.</p>
+          <span class="k">En las páginas</span><ul><li>Hero: antetítulo, título y entradilla a 16px; acciones y cifras separadas a 40px.</li><li>Galería: «filtrar» y «ordenar» son dos grupos con un espacio libre entre ellos.</li><li>Detalle: ficha técnica cerrada entre filetes.</li></ul>
+          <span class="k">En las tarjetas</span><ul><li>Título + autor + año a 4px = identidad de la obra.</li><li>Badge y flecha a 16px = capa de acción. Tarjetas a 24px entre sí.</li></ul></div>
+        <div class="g" data-gk="dir"><div class="demo"><div class="demo-dir" aria-hidden="true"><span class="mv" style="left:8px;top:6px"></span><span style="left:64px;top:30px"></span><span class="mv" style="left:40px;top:34px"></span><span style="left:120px;top:8px"></span><span class="mv" style="left:96px;top:20px"></span><span style="left:150px;top:36px"></span></div></div>
+          <p class="h3" style="color:var(--text)">Dirección común</p><p>Lo que se mueve o apunta en el mismo sentido se percibe como un grupo con un mismo destino.</p>
+          <span class="k">En las páginas</span><ul><li>Cada bloque entra subiendo, en cascada de 80ms: una sola lectura de arriba abajo.</li><li>→ siempre avanza, ← siempre vuelve, ↓ carga más; la flecha se desplaza en su sentido.</li></ul>
+          <span class="k">En las tarjetas</span><ul><li>Al pasar el cursor, ficha y flecha se deslizan juntas a la derecha: «esto te lleva a la obra».</li><li>Al filtrar, las tarjetas resultantes reaparecen juntas con el mismo movimiento.</li></ul></div>
+      </div></div>
+  </div>`;
+}
+
+/* ---------- Contrast ---------- */
+function lum(hex){const n=parseInt(hex.slice(1),16);return [n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function contrast(a,b){const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)}
+
+/* ---------- Gallery logic ---------- */
+const gState = new WeakMap();
+function updateGallery(frame){
+  const s = gState.get(frame);
+  let list = ART.filter(a =>
+    (!s.q || (a.t+' '+a.a+' '+a.type+' '+a.dept).toLowerCase().includes(s.q.toLowerCase())) &&
+    (!s.type || a.type===s.type) && (!s.dept || a.dept===s.dept) && (!s.cc0 || a.cc0));
+  list.sort((a,b)=> s.sort==='year' ? a.y-b.y : a.t.localeCompare(b.t,'es'));
+  if (s.dir==='desc') list.reverse();
+  const chips = [...s.extra.map(c=>({k:'extra',v:c,l:c}))];
+  if (s.q) chips.push({k:'q',l:`«${s.q}»`});
+  if (s.type) chips.push({k:'type',l:s.type});
+  if (s.dept) chips.push({k:'dept',l:s.dept});
+  if (s.cc0) chips.push({k:'cc0',l:'Dominio Público CC0'});
+  frame.querySelector('[data-out="chips"]').innerHTML =
+    `<span class="ui muted" style="margin-right:4px">Filtros activos:</span>` +
+    (chips.length ? chips.map(c=>`<span class="chip">${c.l}<button data-act="rmchip" data-k="${c.k}" data-v="${c.v||''}" aria-label="Quitar filtro ${c.l}"><i data-lucide="x"></i></button></span>`).join('') +
+      `<button class="btn btn-ghost btn-sm" data-act="clear">Limpiar todo</button>` : `<span class="ui muted">ninguno</span>`) +
+    `<span class="counter" aria-live="polite">Mostrando <strong>${list.length}</strong> de <strong>${TOTAL}</strong> obras</span>`;
+  frame.querySelector('[data-out="grid"]').innerHTML = list.length
+    ? `<div class="grid3" data-g="Dirección común · las obras entran juntas al filtrar" data-gk="dir">${list.map((a,i)=>card(a,i)).join('')}</div>`
+    : `<div class="state"><span class="ic" style="background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)"><i data-lucide="search-x"></i></span><p class="h3">Sin resultados</p><p class="ui muted">Ninguna obra coincide con estos filtros.</p><button class="btn btn-ghost btn-sm" data-act="clear">Limpiar filtros</button></div>`;
+  icons();
+}
+function syncControls(frame){
+  const s = gState.get(frame);
+  frame.querySelector('[data-in="q"]').value = s.q;
+  frame.querySelector('[data-in="type"]').value = s.type;
+  frame.querySelector('[data-in="dept"]').value = s.dept;
+  frame.querySelector('[data-act="cc0"]').setAttribute('aria-checked', s.cc0);
+  frame.querySelectorAll('[data-act="sort"]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===s.sort));
+  frame.querySelectorAll('[data-act="dir"]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===s.dir));
+}
+
+/* ---------- Detail logic ---------- */
+const dState = new WeakMap();
+function updateDesc(frame){
+  const s = dState.get(frame);
+  frame.querySelector('[data-out="desc"]').innerHTML = DESC[s.lang].map(p=>`<p>${p}</p>`).join('');
+  frame.querySelector('[data-out="tlabel"]').textContent = s.lang==='es' ? 'Ver original' : 'Traducir al español';
+  frame.querySelector('[data-out="lnote"]').innerHTML = s.lang==='es'
+    ? '<i data-lucide="languages"></i>Traducción automática del texto original en inglés'
+    : '<i data-lucide="languages"></i>Texto original del museo (inglés)';
+  icons();
+}
+function paintPalette(frame, colors){
+  frame.querySelector('[data-out="dombar"]').innerHTML = colors.map(c=>`<span style="background:${c}" title="${c}"></span>`).join('');
+  frame.querySelector('[data-out="domhex"]').innerHTML = colors.map(c=>`<span>${c.toUpperCase()}</span>`).join('');
+}
+function extractPalette(img){
+  const c = document.createElement('canvas'); c.width=40; c.height=50;
+  const x = c.getContext('2d'); x.drawImage(img,0,0,40,50);
+  const d = x.getImageData(0,0,40,50).data, px=[];
+  for (let i=0;i<d.length;i+=4) px.push([d[i],d[i+1],d[i+2]]);
+  px.sort((a,b)=>(a[0]*.3+a[1]*.59+a[2]*.11)-(b[0]*.3+b[1]*.59+b[2]*.11));
+  const out=[], n=5, step=Math.floor(px.length/n);
+  for (let k=0;k<n;k++){const g=px.slice(k*step,(k+1)*step);const m=[0,1,2].map(i=>Math.round(g.reduce((s,p)=>s+p[i],0)/g.length));out.push('#'+m.map(v=>v.toString(16).padStart(2,'0')).join(''))}
+  return out;
+}
+let speaking = null;
+function setPlayer(frame, state, pct, secs){
+  frame.querySelector('[data-out="pstate"]').textContent = state;
+  frame.querySelector('[data-out="bar"]').style.width = pct+'%';
+  frame.querySelector('[data-out="time"]').textContent = `${Math.floor(secs/60)}:${String(Math.floor(secs%60)).padStart(2,'0')}`;
+}
+function stopAudio(){
+  if (!speaking) return;
+  clearInterval(speaking.timer);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  setPlayer(speaking.frame,'Detenida · 0:40',0,0);
+  speaking = null;
+}
+
+/* ---------- Mount ---------- */
+const R = {home:renderHome, gallery:renderGallery, detail:renderDetail, guide:renderGuide};
+document.querySelectorAll('[data-screen]').forEach(f=>{
+  f.innerHTML = R[f.dataset.screen]();
+  if (f.dataset.screen==='gallery'){
+    gState.set(f,{q:'',type:'',dept:'',cc0:false,sort:'title',dir:'asc',extra:['Siglo XVII–XX','Con imagen']});
+    updateGallery(f);
+    f.querySelector('[data-in="q"]').addEventListener('input',e=>{gState.get(f).q=e.target.value.trim();updateGallery(f)});
+    f.querySelectorAll('select[data-in]').forEach(sel=>sel.addEventListener('change',e=>{gState.get(f)[e.target.dataset.in]=e.target.value;updateGallery(f)}));
+  }
+  if (f.dataset.screen==='detail'){
+    dState.set(f,{lang:'es'});
+    updateDesc(f);
+    const fallback = ['#141633','#2E2A63','#5B4C8C','#B8823C','#E9C98A'];
+    paintPalette(f,fallback);
+    const img = f.querySelector('[data-out="art"]');
+    const run = () => { try { paintPalette(f, extractPalette(img)); } catch(e) {} };
+    img.complete ? run() : img.addEventListener('load', run);
+  }
+});
+
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const frame = el.closest('.frame'); const act = el.dataset.act;
+  if (act==='theme'){ frame.classList.toggle('t-light'); frame.classList.toggle('t-dark'); return; }
+  if (act==='mic'){
+    e.preventDefault();
+    if (el.classList.contains('listening')) return;
+    const input = el.parentElement.querySelector('input');
+    el.classList.add('listening'); el.setAttribute('aria-label','Escuchando…');
+    input.value=''; input.placeholder='Escuchando… di el nombre de una obra o artista';
+    setTimeout(()=>{
+      el.classList.remove('listening'); el.setAttribute('aria-label','Buscar por voz');
+      input.placeholder='Busca por título, artista o técnica…';
+      input.value='Morel'; input.dispatchEvent(new Event('input'));
+    },1800);
+    return;
+  }
+  if (act==='rmchip-demo'){ el.closest('.chip').remove(); return; }
+  if (act==='retry'){
+    const orig = el.innerHTML; el.disabled=true; el.innerHTML='Reintentando…';
+    setTimeout(()=>{el.disabled=false; el.innerHTML=orig; icons();},1200); return;
+  }
+  const g = gState.get(frame);
+  if (g){
+    if (act==='cc0') g.cc0 = !g.cc0;
+    if (act==='sort') g.sort = el.dataset.v;
+    if (act==='dir') g.dir = el.dataset.v;
+    if (act==='clear') Object.assign(g,{q:'',type:'',dept:'',cc0:false,extra:[]});
+    if (act==='rmchip'){ const k=el.dataset.k; if (k==='extra') g.extra=g.extra.filter(x=>x!==el.dataset.v); else g[k] = k==='cc0'?false:''; }
+    syncControls(frame); updateGallery(frame); return;
+  }
+  const d = dState.get(frame);
+  if (d){
+    if (act==='translate'){ d.lang = d.lang==='es'?'en':'es'; updateDesc(frame); if (speaking && speaking.frame===frame) stopAudio(); return; }
+    if (act==='stop'){ stopAudio(); return; }
+    if (act==='pause'){
+      if (!speaking || speaking.frame!==frame || speaking.paused) return;
+      speaking.paused = true; if ('speechSynthesis' in window) speechSynthesis.pause();
+      setPlayer(frame,'En pausa',speaking.pct,speaking.secs); return;
+    }
+    if (act==='play'){
+      if (speaking && speaking.frame===frame && speaking.paused){
+        speaking.paused=false; if ('speechSynthesis' in window) speechSynthesis.resume(); return;
+      }
+      stopAudio();
+      const text = DESC[d.lang].join(' ');
+      const dur = text.split(/\s+/).length/2.6;
+      speaking = {frame, paused:false, pct:0, secs:0};
+      if ('speechSynthesis' in window){
+        const u = new SpeechSynthesisUtterance(text); u.lang = d.lang==='es'?'es-ES':'en-US'; u.rate=.95;
+        u.onend = () => { if (speaking && speaking.frame===frame) { setPlayer(frame,'Finalizada',100,dur); clearInterval(speaking.timer); speaking=null; } };
+        speechSynthesis.speak(u);
+      }
+      speaking.timer = setInterval(()=>{
+        if (!speaking || speaking.paused) return;
+        speaking.secs = Math.min(dur, speaking.secs+.25); speaking.pct = speaking.secs/dur*100;
+        setPlayer(frame,'Reproduciendo',speaking.pct,speaking.secs);
+        if (speaking.secs>=dur && !('speechSynthesis' in window)) stopAudio();
+      },250);
+    }
+  }
+});
+
+/* ---------- View + scaling ---------- */
+document.querySelectorAll('.view-toggle button').forEach(b=>b.addEventListener('click',()=>{
+  document.getElementById('sheet').dataset.view = b.dataset.view;
+  document.querySelectorAll('.view-toggle button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  fitAll();
+}));
+document.getElementById('g-toggle').addEventListener('click', e=>{
+  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', on);
+  document.getElementById('sheet').dataset.gestalt = on ? 'on' : 'off';
+});
+function fitAll(){ document.querySelectorAll('.fit').forEach(w=>{ const f=w.firstElementChild; if (w.clientWidth) f.style.zoom = w.clientWidth/1280; }); }
+const ro = new ResizeObserver(fitAll); document.querySelectorAll('.fit').forEach(w=>ro.observe(w));
+function icons(){ if (window.lucide) lucide.createIcons({attrs:{'stroke-width':1.75}}); }
+icons(); fitAll();
+</script>
+</body>
+</html>
