@@ -1,111 +1,99 @@
+@import "tailwindcss";
+
+/* 1. Colores por defecto (Modo claro) : Atelier de Mañana */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    /* FONDOS Y BORDES */
+    --bg-screen: #F6F3EE;
+    --bg-surface: #FFFFFF; 
+    --bg-subtle: #EFEAE2;
+    --border-subtle: #E2DACF;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+    /* TEXTOS */
+    --text-primary: #1B1726;
+    --text-secondary: #575068;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    /* IDENTIDAD (MISTERIO + CREATIVIDAD) */
+    --accent-primary: #53387E;
+    --accent-on-primary: #FFFFFF;
+    --accent-warm: #B46924;
+    --accent-on-warm: #FFFFFF;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+    /* ESTADOS SEMÁNTICOS (Badges y alertas de API) */
+    --state-success: #256847;
+    --state-warning: #9A5B13;
+    --state-error: #B4232C;
+
+    /* SOMBRA (cambia entre claro y oscuro) */
+    --card-shadow: 0 1px 2px rgba(27, 23, 38, 0.06), 0 12px 32px -12px rgba(27, 23, 38, 0.18);
+    
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* Modo Oscuro : Pinacoteca de Nébula
+Se activa cuando <html></html> tiene el atributo data-theme="dark" */
+[data-theme="dark"] {
+    --bg-screen: #0F0D17;
+    --bg-surface: #191625;
+    --bg-subtle: #231F33;
+    --border-subtle: #2F2945;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
+    /* TEXTOS */
+    --text-primary: #F4EFE6;
+    --text-secondary: #ABA3BE;
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+    /* IDENTIDAD (MISTERIO + CREATIVIDAD) */
+    --accent-primary: #B69DF8;
+    --accent-on-primary: #0F0D17;
+    --accent-warm: #E5A952;
+    --accent-on-warm: #0F0D17;
 
-body {
-  margin: 0;
-}
+    /* ESTADOS SEMÁNTICOS (Badges y alertas de API) */
+    --state-success: #6BD49B;
+    --state-warning: #F2BE63;
+    --state-error: #F2747C;
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
+    /* SOMBRA (cambia entre claro y oscuro) */
+    --card-shadow:  0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+}   
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
+/* Puente con Tailwind v4 8@theme inline)
+Izquierda = nombre que crea la claase Tailwind
+Derecha = apunta a tu variable viva de :root / [data-theme0"dar"] */
+@theme inline {
+     /* Colores -> te permiten usar bg-*, text-*, border-* */
+     --color-screen: var(--bg-screen);           /* -> bg-screen */
+     --color-surface: var(--bg-surface);         /* -> bg-surface */
+     --color-subtle: var(--bg-subtle);           /* -> bg-subtle */
+     --color-border-subtle: var(--border-subtle);/* -> border-border-subtle */
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
+     --color-ink: var(--text-primary);           /* -> text-ink */
+     --color-muted: var(--text-secondary);       /* -> text-muted */
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
+     --color-primary: var(--accent-primary);     /* -> bg-primary, text-primary */
+     --color-on-primary: var(--accent-on-primary);/* -> text-on-primary */
+     --color-warm: var(--accent-warm);           /* -> bg-warm, text-warm */
+     --color-on-warm: var(--accent-on-warm);     /* -> text-on-warm */
+
+     --color-success: var(--state-success);      /* -> text-success, bg-success */
+     --color-warning: var(--state-warning);      /* -> text-warning, bg-warning */
+     --color-error: var(--state-error);          /* -> text-error, bg-error */
+
+     /* Tipografías -> te permiten usar font-serif y font-sans */
+     --font-serif: "Cormorant Garamond", Georgia, serif;
+     --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+     /* Radios -> te permiten usar rounded-card y rounded-control */
+     --radius-card: 12px;
+     --radius-control: 8px;
+
+     /* Sombra -> te permite usar shadow-card */
+     --shadow-card: var(--card-shadow);
+ }
+
+  @layer base {
+      body {
+        background-color: var(--bg-screen);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        transition: background-color 0.25s ease, color 0.25s ease;
+      }
+    }
