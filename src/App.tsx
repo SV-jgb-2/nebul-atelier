@@ -1,18 +1,35 @@
- import ThemeToggle from "./components/ThemeToggle";
-    import { useTheme } from "./hooks/useTheme";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
+import { useTheme } from "./hooks/useTheme";
+import ArtistDetailPage from "./pages/ArtistDetailPage";
+import ArtworkDetailPage from "./pages/ArtworkDetailPage";
+import GalleryPage from "./pages/GalleryPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import StartPage from "./pages/StartPage";
 
-    function App() {
-      const { theme, toggleTheme } = useTheme();
+function App() {
+  const { theme, toggleTheme } = useTheme();
 
-      return (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-6">
-          <h1 className="font-serif text-4xl font-semibold text-ink">
-            Nébul&apos;Atelier
-          </h1>
-          <p className="text-muted">Tema actual: {theme}</p>
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-        </div>
-      );
-    }
+  return (
+    <BrowserRouter>
+      <div className="flex min-h-screen flex-col">
+        <Header theme={theme} onToggleTheme={toggleTheme} />
 
-    export default App;
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<StartPage />} />
+            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/artworks/:id" element={<ArtworkDetailPage />} />
+            <Route path="/artists/:id" element={<ArtistDetailPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+
+        <Footer />
+      </div>
+    </BrowserRouter>
+  );
+}
+
+export default App;
