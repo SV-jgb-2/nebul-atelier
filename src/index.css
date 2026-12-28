@@ -87,13 +87,38 @@ Derecha = apunta a tu variable viva de :root / [data-theme0"dar"] */
 
      /* Sombra -> te permite usar shadow-card */
      --shadow-card: var(--card-shadow);
- }
+}
 
-  @layer base {
-      body {
-        background-color: var(--bg-screen);
-        color: var(--text-primary);
-        font-family: var(--font-sans);
-        transition: background-color 0.25s ease, color 0.25s ease;
-      }
-    }
+/* Entrada suave en cascada (Ley de Dirección Común): sube un poco mientras aparece */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-rise {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+/* Si el usuario tiene activado reducir movimiento en su equipo, quitamos la animación */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-screen);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+}
