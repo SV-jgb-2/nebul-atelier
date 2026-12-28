@@ -242,18 +242,23 @@ export async function getRandomArtworks(
   limit = 12,
   signal?: AbortSignal
 ): Promise<ApiListResponse<ArtworkPreview>> {
-  // Micro-petición (limit=1) para saber cuántas obras con foto hay hoy
-  const metaRes = await fetch(`${BASE_URL}/artworks?limit=1&has_image=1`, { signal });
-  if (!metaRes.ok) throw new Error(`No se pudo consultar el catálogo (${metaRes.status})`);
-  const metaJson: CmaListResponseRaw<CmaArtworkRaw> = await metaRes.json();
-
-  // Math.floor (no ceil) para que la última página siempre tenga las 12 obras completas
-  const totalPages = Math.max(1, Math.floor(metaJson.info.total / limit));
-
+  
+  const totalPages = await getTotalPages();
   // 86_400_000 ms = 1 día -> número entero que sube +1 cada 24h sin reiniciarse al cambiar de mes
   const dayNumber = Math.floor(Date.now() / 86_400_000);
   // Multiplicar por un primo grande salta por todo el catálogo; % totalPages evita salirse y +1 empieza en página 1
   const dailyPage = ((dayNumber * 2654435761) % totalPages) + 1;
 
   return getArtworks(dailyPage, limit, signal);
+}
+
+// petición para saber cuiántas pǵins completas tiene el museo hoy
+export async function getTotalPages(
+  limit = 12,
+  signal?: AbortSignal
+): Promise<number> {
+  const res = await fetch(`${BASE_URL}/artworks?limit=1&has_image=1`, { signal });
+  if (!res.ok) throw new Error(`No se pudo consultar el catálogo (${res.status})`);
+  const json: CmaListResponseRaw<CmaArtworkRaw> = await res.json();
+  return Math.max(1, Math.floor(json.info.total / limit));
 }
