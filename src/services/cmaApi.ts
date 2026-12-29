@@ -10,7 +10,7 @@ import type {
 const BASE_URL =  "https://openaccess-api.clevelandart.org/api"
 
 //  12 Salas reales del museo para "Las Colecciones del Día" en la portada
-const FEATURED_DEPARTMENTS = [
+export const FEATURED_DEPARTMENTS = [
    "European Painting and Sculpture",
       "American Painting and Sculpture",
       "Modern European Painting and Sculpture",
@@ -133,17 +133,26 @@ function mapArtist(raw: CmaCreatorRaw): Artist {
   };
 }
 
-// Listado paginado de obras con imagen para la galería y la portada
+// Listado paginado de obras con imagen (opcionalmente filtrado por sala/departamento)
 export async function getArtworks(
   page = 1,
   limit = 12,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  department?: string
 ): Promise<ApiListResponse<ArtworkPreview>> {
   const skip = (page - 1) * limit;
-  const res = await fetch(
-    `${BASE_URL}/artworks?skip=${skip}&limit=${limit}&has_image=1`,
-    { signal }
-  );
+  const params = new URLSearchParams({
+    skip: String(skip),
+    limit: String(limit),
+    has_image: "1",
+  });
+
+  // Si venimos de una sala concreta (?dept=...), filtramos ya en el servidor
+  if (department && department !== "all") {
+    params.set("department", department);
+  }
+
+  const res = await fetch(`${BASE_URL}/artworks?${params}`, { signal });
   if (!res.ok) throw new Error(`No se pudo cargar la galería (${res.status})`);
 
   const json: CmaListResponseRaw<CmaArtworkRaw> = await res.json();
