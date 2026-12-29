@@ -145,6 +145,7 @@ export async function getArtworks(
     skip: String(skip),
     limit: String(limit),
     has_image: "1",
+    cors: "1",
   });
 
   // Si venimos de una sala concreta (?dept=...), filtramos ya en el servidor
@@ -175,7 +176,8 @@ export async function getArtworkById(
   id: string,
   signal?: AbortSignal
 ): Promise<ApiDetailResponse<ArtworkDetail>> {
-  const res = await fetch(`${BASE_URL}/artworks/${id}`, { signal });
+  // ?cors=1 evita respuestas cacheadas por la CDN del museo sin cabecera CORS (Vary: Origin)
+  const res = await fetch(`${BASE_URL}/artworks/${id}?cors=1`, { signal });
   if (!res.ok) {
     if (res.status === 404) throw new Error("Obra no encontrada en el catálogo.");
     throw new Error(`No se pudo cargar la obra (${res.status})`);
@@ -190,7 +192,7 @@ export async function getArtistById(
   id: string,
   signal?: AbortSignal
 ): Promise<ApiDetailResponse<Artist>> {
-  const res = await fetch(`${BASE_URL}/creators/${id}`, { signal });
+  const res = await fetch(`${BASE_URL}/creators/${id}?cors=1`, { signal });
   if (!res.ok) {
     if (res.status === 404) throw new Error("Artista no encontrado en el catálogo.");
     throw new Error(`No se pudo cargar la ficha del artista (${res.status})`);
@@ -218,6 +220,7 @@ export async function getDepartments(
         department: title,
         has_image: "1",
         limit: "1",
+        cors: "1",
       })
       const res = await fetch(
         `${BASE_URL}/artworks?${params}`,
@@ -252,7 +255,7 @@ export async function getRandomArtworks(
   signal?: AbortSignal
 ): Promise<ApiListResponse<ArtworkPreview>> {
   
-  const totalPages = await getTotalPages();
+  const totalPages = await getTotalPages(limit, signal);
   // 86_400_000 ms = 1 día -> número entero que sube +1 cada 24h sin reiniciarse al cambiar de mes
   const dayNumber = Math.floor(Date.now() / 86_400_000);
   // Multiplicar por un primo grande salta por todo el catálogo; % totalPages evita salirse y +1 empieza en página 1
@@ -266,7 +269,7 @@ export async function getTotalPages(
   limit = 12,
   signal?: AbortSignal
 ): Promise<number> {
-  const res = await fetch(`${BASE_URL}/artworks?limit=1&has_image=1`, { signal });
+  const res = await fetch(`${BASE_URL}/artworks?limit=1&has_image=1&cors=1`, { signal });
   if (!res.ok) throw new Error(`No se pudo consultar el catálogo (${res.status})`);
   const json: CmaListResponseRaw<CmaArtworkRaw> = await res.json();
   return Math.max(1, Math.floor(json.info.total / limit));
